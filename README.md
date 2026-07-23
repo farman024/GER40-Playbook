@@ -1,5 +1,7 @@
 # GER40 Trading Playbook
 
+![GER40 Trading Playbook Dashboard](screenshot.png)
+
 Single-file HTML dashboard for executing GER40 (DAX) intraday trades using ICT/SMC algorithmic price action.
 
 Designed for IST timings during CEST summer. Winter = add 1 hour to all times.
