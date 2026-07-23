@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GER40 Trading Playbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #7A6330;
+    --gold-glow: rgba(201,168,76,0.15);
+    --bg: #080808;
+    --bg2: #0F0F0F;
+    --bg3: #141414;
+    --bg4: #1A1A1A;
+    --border: rgba(201,168,76,0.2);
+    --border-dim: rgba(201,168,76,0.08);
+    --text: #E8E2D5;
+    --text-dim: #8A8070;
+    --text-muted: #4A4540;
+    --red: #C0392B;
+    --red-dim: rgba(192,57,43,0.15);
+    --green: #27AE60;
+    --green-dim: rgba(39,174,96,0.15);
+    --blue: #2980B9;
+    --blue-dim: rgba(41,128,185,0.15);
+    --orange: #E67E22;
+    --orange-dim: rgba(230,126,34,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  .header {
+    position: relative;
+    z-index: 10;
+    padding: 48px 48px 32px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(201,168,76,0.04) 0%, transparent 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .header-left h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 300;
+    color: var(--gold-light);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .header-left h1 span { color: var(--gold); font-weight: 600; }
+  .header-left p {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .session-clock {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 24px;
+    text-align: right;
+    min-width: 220px;
+  }
+  .session-clock .time-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .session-clock .zone-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+  .session-clock .zone-status {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    letter-spacing: 1px;
+  }
+
+  /* TABS */
+  .tab-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--gold-light); }
+  .tab-btn.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+  .tab-btn svg { width: 14px; height: 14px; }
+
+  /* MAIN LAYOUT */
+  .main {
+    position: relative;
+    z-index: 1;
+    padding: 40px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+
+  /* CARD */
+  .card {
+    background: var(--bg3);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border); }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title svg { width: 16px; height: 16px; }
+
+  /* TIME ZONE CARDS */
+  .zone-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .zone-card {
+    border-radius: 8px;
+    padding: 16px 18px;
+    border: 1px solid;
+    position: relative;
+    overflow: hidden;
+  }
+  .zone-card.golden { background: rgba(201,168,76,0.08); border-color: rgba(201,168,76,0.4); }
+  .zone-card.dead { background: rgba(192,57,43,0.08); border-color: rgba(192,57,43,0.3); }
+  .zone-card.macro { background: rgba(41,128,185,0.08); border-color: rgba(41,128,185,0.3); }
+  .zone-card.power { background: rgba(39,174,96,0.08); border-color: rgba(39,174,96,0.3); }
+  .zone-card.premarket { background: rgba(230,126,34,0.08); border-color: rgba(230,126,34,0.3); }
+  .zone-card.close { background: rgba(155,89,182,0.08); border-color: rgba(155,89,182,0.3); }
+
+  .zone-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+  .zone-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .zone-desc { font-size: 11px; opacity: 0.7; line-height: 1.5; }
+  .zone-badge {
+    position: absolute;
+    top: 12px; right: 12px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    font-weight: 500;
+  }
+  .zone-card.golden .zone-name { color: var(--gold-light); }
+  .zone-card.dead .zone-name { color: #E74C3C; }
+  .zone-card.macro .zone-name { color: #5DADE2; }
+  .zone-card.power .zone-name { color: #58D68D; }
+  .zone-card.premarket .zone-name { color: #F39C12; }
+  .zone-card.close .zone-name { color: #BB8FCE; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .checklist li .check-box {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border: 1.5px solid var(--gold-dim);
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: all 0.2s;
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .checklist li .check-box:hover { border-color: var(--gold); background: var(--gold-glow); }
+  .checklist li .check-box.checked { background: var(--gold); border-color: var(--gold); }
+  .checklist li .check-box.checked svg { display: block; }
+  .checklist li .check-box svg { display: none; width: 10px; height: 10px; }
+  .checklist li.done .check-text { text-decoration: line-through; opacity: 0.4; }
+
+  /* STEP BLOCKS */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .step-block {
+    display: flex;
+    gap: 16px;
+    background: var(--bg4);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .step-block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--gold-dim);
+    line-height: 1;
+    min-width: 32px;
+  }
+  .step-content { flex: 1; }
+  .step-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .step-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  /* RULE CARDS */
+  .rule-card {
+    background: var(--bg4);
+    border-radius: 8px;
+    padding: 18px 20px;
+    border-left: 3px solid;
+    margin-bottom: 12px;
+  }
+  .rule-card.danger { border-color: var(--red); background: var(--red-dim); }
+  .rule-card.warn { border-color: var(--orange); background: var(--orange-dim); }
+  .rule-card.safe { border-color: var(--green); background: var(--green-dim); }
+  .rule-card.info { border-color: var(--blue); background: var(--blue-dim); }
+  .rule-card.gold { border-color: var(--gold); background: var(--gold-glow); }
+
+  .rule-label {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .rule-card.danger .rule-label { color: #E74C3C; }
+  .rule-card.warn .rule-label { color: #F39C12; }
+  .rule-card.safe .rule-label { color: #58D68D; }
+  .rule-card.info .rule-label { color: #5DADE2; }
+  .rule-card.gold .rule-label { color: var(--gold); }
+
+  .rule-text { font-size: 13.5px; line-height: 1.65; color: var(--text); }
+  .rule-text strong { color: var(--gold-light); }
+
+  /* STAT BOXES */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    background: var(--bg4);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-bottom: 24px; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--bg4);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* RESET BTN */
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border-dim);
+    margin: 28px 0;
+  }
+
+  /* TAG */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .tag.gold { background: var(--gold-glow); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+  .tag.red { background: var(--red-dim); color: #E74C3C; border: 1px solid rgba(192,57,43,0.3); }
+  .tag.green { background: var(--green-dim); color: #58D68D; border: 1px solid rgba(39,174,96,0.3); }
+
+  /* ACTIVE ZONE INDICATOR */
+  .active-zone-bar {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .active-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .active-zone-text { font-size: 13px; }
+  .active-zone-name { font-weight: 600; color: var(--gold-light); }
+  .active-zone-advice { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 32px 48px;
+    border-top: 1px solid var(--border-dim);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .header { padding: 28px 20px 20px; }
+    .header-left h1 { font-size: 36px; }
+    .tab-bar { padding: 0 16px; }
+    .main { padding: 24px 20px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .step-block { flex-direction: column; gap: 8px; }
+    .step-content .grid-2 { grid-template-columns: 1fr !important; }
+    .entry-grid { grid-template-columns: 1fr !important; }
+    .zone-cards { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .session-clock { min-width: unset; width: 100%; text-align: left; }
+    .active-zone-advice { margin-left: 0; width: 100%; }
+  }
+
+  /* FIB TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border-dim); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg4); }
+  .highlight-row td { color: var(--gold); font-weight: 500; }
+
+  .mb-8 { margin-bottom: 8px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mb-24 { margin-bottom: 24px; }
+  .mt-24 { margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <h1>GER<span>40</span> Playbook</h1>
+    <p>Algorithmic Price Action · IST Timings · CEST Summer</p>
+  </div>
+  <div class="session-clock">
+    <div class="time-display" id="clock">--:--:--</div>
+    <div class="zone-label" id="zoneName" style="color:#8A8070;">Detecting Zone...</div>
+    <div class="zone-status" id="zoneStatus">IST · CEST ACTIVE</div>
+  </div>
+</header>
+
+<!-- TAB BAR -->
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('schedule',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Schedule
+  </button>
+  <button class="tab-btn" onclick="switchTab('workflow',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Workflow
+  </button>
+  <button class="tab-btn" onclick="switchTab('confluence',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M2 12h4M18 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    Confluence
+  </button>
+  <button class="tab-btn" onclick="switchTab('bias',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+    HTF Bias
+  </button>
+  <button class="tab-btn" onclick="switchTab('news',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 01-2 2zm0 0a2 2 0 01-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6z"/></svg>
+    News Protocol
+  </button>
+  <button class="tab-btn" onclick="switchTab('risk',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Risk & Defence
+  </button>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ========== TAB: SCHEDULE ========== -->
+  <div class="tab-panel active" id="tab-schedule">
+    <div class="section-title">Daily Session Timetable</div>
+    <p class="section-sub">IST Timings · CEST Summer Active · Winter: Add 1 Hour to All Times</p>
+
+    <!-- SESSION TIMER WIDGET -->
+    <div class="session-timer-widget" id="sessionTimerWidget">
+      <div class="stw-left">
+        <div class="stw-zone-dot" id="stwDot"></div>
+        <div>
+          <div class="stw-current-label">CURRENT ZONE</div>
+          <div class="stw-zone-name" id="stwZoneName">—</div>
+          <div class="stw-advice" id="stwAdvice">—</div>
+        </div>
+      </div>
+      <div class="stw-center">
+        <div class="stw-countdown-label" id="stwCountdownLabel">NEXT ZONE IN</div>
+        <div class="stw-countdown" id="stwCountdown">--:--</div>
+        <div class="stw-next-name" id="stwNextName">—</div>
+      </div>
+      <div class="stw-right">
+        <svg class="stw-ring-svg" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(201,168,76,0.1)" stroke-width="5"/>
+          <circle cx="40" cy="40" r="34" fill="none" stroke="var(--gold)" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"
+            id="stwRing" transform="rotate(-90 40 40)"/>
+        </svg>
+        <div class="stw-pct" id="stwPct">0%</div>
+      </div>
+    </div>
+
+    <div class="zone-cards">
+      <div class="zone-card premarket">
+        <span class="zone-badge" style="color:#F39C12">Monitor</span>
+        <div class="zone-time">11:30 AM – 12:30 PM IST</div>
+        <div class="zone-name">Pre-Market Zone</div>
+        <div class="zone-desc">Monitor gaps. Plot PDH, PDL, Pre-Market High/Low. Check EUR/USD. No active trading.</div>
+      </div>
+      <div class="zone-card golden">
+        <span class="zone-badge" style="color:#C9A84C">★ TRADE</span>
+        <div class="zone-time">12:30 PM – 03:00 PM IST</div>
+        <div class="zone-name">The Golden Window</div>
+        <div class="zone-desc">Xetra Cash Open. Peak morning volume. Primary trading window. Execute your A+ setups here.</div>
+      </div>
+      <div class="zone-card dead">
+        <span class="zone-badge" style="color:#E74C3C">STAY OUT</span>
+        <div class="zone-time">03:00 PM – 06:00 PM IST</div>
+        <div class="zone-name">The Dead Zone</div>
+        <div class="zone-desc">European Lunch. High chop. Random price action. Close terminal. Protect capital.</div>
+      </div>
+      <div class="zone-card macro">
+        <span class="zone-badge" style="color:#5DADE2">WAIT</span>
+        <div class="zone-time">06:00 PM – 07:00 PM IST</div>
+        <div class="zone-name">Macro Trigger</div>
+        <div class="zone-desc">US Economic News drops. CPI, NFP, ECB. Check calendar. Be flat 15 min before release.</div>
+      </div>
+      <div class="zone-card power">
+        <span class="zone-badge" style="color:#58D68D">TRADE</span>
+        <div class="zone-time">07:00 PM – 09:00 PM IST</div>
+        <div class="zone-name">The Power Hour</div>
+        <div class="zone-desc">NYSE Open. Index mirrors US market trend. Second primary window. Follow US direction.</div>
+      </div>
+      <div class="zone-card close">
+        <span class="zone-badge" style="color:#BB8FCE">CLOSE</span>
+        <div class="zone-time">09:00 PM IST</div>
+        <div class="zone-name">Cash Market Close</div>
+        <div class="zone-desc">Session ends. Flatten ALL positions. Verify no pending limit or stop orders remain.</div>
+      </div>
+    </div>
+
+    <div class="rule-card warn mt-24">
+      <div class="rule-label">⚠ Winter Time Advisory</div>
+      <div class="rule-text">From the last Sunday of October to late March, <strong>shift every timing exactly 1 hour later.</strong> The Golden Window becomes 1:30 PM – 4:00 PM IST, and so on.</div>
+    </div>
+
+    <div class="rule-card danger mt-24">
+      <div class="rule-label">⛔ Spread Check</div>
+      <div class="rule-text">If your broker's spread exceeds <strong>2 points</strong>, stay completely out of the market. Widened spreads eat into your edge before the trade even begins.</div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: WORKFLOW ========== -->
+  <div class="tab-panel" id="tab-workflow">
+    <div class="section-title">Daily Execution Workflow</div>
+    <p class="section-sub">6-Step Systematic Process · Tick Off As You Execute</p>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+      <div id="workflowProgress" style="font-size:12px;color:var(--text-dim);">0 of 22 tasks completed</div>
+      <button class="reset-btn" onclick="resetWorkflow()">Reset Checklist</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="workflowBar" style="width:0%"></div></div>
+    </div>
+
+    <div class="steps" id="workflowSteps">
+
+      <div class="step-block">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Pre-Market Setup</div>
+          <div class="step-time">11:30 AM – 12:15 PM IST</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Identify daily candle bias (Bullish / Bearish / Ranging)</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Plot horizontal lines for Previous Day High (PDH) and Previous Day Low (PDL)</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Plot horizontal lines for Pre-Market High & Low (formed after 11:30 AM)</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Check EUR/USD: Strong Euro = Bearish headwind for German exports (Bearish GER40)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">The 15-Minute Filter</div>
+          <div class="step-time">12:30 PM – 12:45 PM IST</div>
+          <div class="rule-card danger mb-16">
+            <div class="rule-label">Critical Rule</div>
+            <div class="rule-text">Do NOT click buy/sell at 12:30 PM. <strong>90% of opening breakout candles fail.</strong> Never chase the open.</div>
+          </div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Let volatility settle — do NOT trade at the 12:30 PM open candle</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Watch the 15-minute candle structure to establish true morning direction</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Check for Liquidity Sweeps: Did price breach PDH/PDL and instantly snap back?</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Trade Execution</div>
+          <div class="step-time">12:45 PM – 02:30 PM IST</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Enter on a pullback to a verified structural level (VWAP / Key EMA / Order Block)</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Set hard stop-loss: maintain intraday buffer of 35–50 index points</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Aim for minimum 1:2 Risk-Reward ratio</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Take 50% profit at +40 points, then move stop-loss to Break-Even</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <div class="step-title">Midday Lull Protection</div>
+          <div class="step-time">03:00 PM – 05:45 PM IST</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Close any remaining morning positions by 03:00 PM sharp</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Close the trading terminal completely — random price action drains capital here</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <div class="step-title">Wall Street Synchronicity</div>
+          <div class="step-time">05:45 PM – 08:30 PM IST</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Check Economic Calendar at 05:45 PM for US data releasing at 06:00 PM (CPI, NFP)</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">At 07:00 PM, monitor US Indices (S&P500 / NASDAQ) for directional trend</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">If US markets open with strong trend, look for a matching setup on GER40</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">06</div>
+        <div class="step-content">
+          <div class="step-title">Day-End Endgame</div>
+          <div class="step-time">08:30 PM – 09:00 PM IST</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Close ALL remaining intraday trades — no overnight holds</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Verify that no pending limit or stop orders remain open on broker platform</span></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="rule-card danger mt-24">
+      <div class="rule-label">⛔ No Averaging Down</div>
+      <div class="rule-text">If caught on the wrong side of an opening trend, <strong>take the loss immediately.</strong> Adding to a losing position is how funded accounts get blown.</div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: CONFLUENCE ========== -->
+  <div class="tab-panel" id="tab-confluence">
+    <div class="section-title">Algorithmic Confluence Checklist</div>
+    <p class="section-sub">5-Step Order of Operations · All Must Align Before Entry</p>
+
+    <div class="steps">
+
+      <div class="step-block">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Time of Day Alignment</div>
+          <div class="rule-card gold mb-16">
+            <div class="rule-label">Valid Trading Windows Only</div>
+            <div class="rule-text">If a pattern forms during the Dead Zone (03:00 PM – 06:00 PM), <strong>IGNORE IT</strong> — no exceptions.</div>
+          </div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Setup is forming between <strong>12:45 PM – 02:30 PM IST</strong> (Frankfurt Open window)</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">OR setup is forming between <strong>07:15 PM – 08:30 PM IST</strong> (NYSE Open window)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">The Liquidity Sweep — The Trigger</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Opening 15-minute candle has swept liquidity above/below the Pre-Market High or Low</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">OR opening candle has swept the Previous Day High (PDH) or Previous Day Low (PDL)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Market Structure Shift (MSS)</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Drop to the 1-Minute or 5-Minute chart</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">A displacement candle has closed past the recent swing high/low</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">This proves institutions have reversed the opening direction</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <div class="step-title">Fibonacci + Displacement Zone</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Draw Fibonacci from swing low to swing high of the displacement move</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Highlight the Optimal Trade Entry zone: <strong>62% – 79% Fibonacci level</strong></span></li>
+          </ul>
+          <div style="margin-top:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;">
+            <table style="min-width:320px;">
+              <tr><th>Fib Level</th><th>Zone</th><th>Significance</th></tr>
+              <tr><td>0%</td><td>Swing Low</td><td>Discount origin</td></tr>
+              <tr><td>50%</td><td>Equilibrium</td><td>Fair Value line</td></tr>
+              <tr class="highlight-row"><td>62% – 79%</td><td>OTE Zone</td><td>Optimal Trade Entry ← Enter here</td></tr>
+              <tr><td>100%</td><td>Swing High</td><td>Premium origin</td></tr>
+              <tr><td>-27.2%</td><td>Extension</td><td>TP2 Runner target</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <div class="step-title">The Confluence Entry — FVG + Order Block</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">An Order Block or Fair Value Gap (FVG) aligns within the 62%–79% Fibonacci zone</span></li>
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">This alignment is BELOW the 50% equilibrium line (discount territory)</span></li>
+          </ul>
+
+          <hr class="divider">
+
+          <div class="grid-2 entry-grid" style="gap:12px;margin-top:0;">
+            <div class="rule-card gold">
+              <div class="rule-label">Entry Trigger</div>
+              <div class="rule-text">Place a <strong>limit order</strong> at the consecutive boundary of the FVG or the open of the institutional Order Block.</div>
+            </div>
+            <div class="rule-card danger">
+              <div class="rule-label">Invalidation Point</div>
+              <div class="rule-text">Stop Loss placed <strong>2–3 points strictly beyond</strong> the structural swing high/low that caused the displacement.</div>
+            </div>
+          </div>
+
+          <div class="rule-card warn" style="margin-top:12px;">
+            <div class="rule-label">Displacement Filter</div>
+            <div class="rule-text"><strong>Valid:</strong> Price creeps back to Fibonacci level slowly with small candles. <br><strong>Invalidated:</strong> Price crashes back with giant, aggressive candles → Cancel the limit order immediately.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <hr class="divider">
+    <div class="section-title" style="font-size:22px;margin-bottom:16px;">Take Profit Rules</div>
+    <div class="grid-2">
+      <div class="rule-card safe">
+        <div class="rule-label">TP1 — Partial (50%)</div>
+        <div class="rule-text">Target: <strong>The opposing liquidity pool</strong> (recent swing high/low). Take 50% off immediately and lock stop-loss to Break-Even.</div>
+      </div>
+      <div class="rule-card gold">
+        <div class="rule-label">TP2 — Runner (50%)</div>
+        <div class="rule-text">Target: <strong>The -0.272 Fibonacci Extension level.</strong> Let this ride after stop is moved to break-even.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: BIAS ========== -->
+  <div class="tab-panel" id="tab-bias">
+    <div class="section-title">Higher Timeframe Bias Rules</div>
+    <p class="section-sub">1-Hour Chart · Establish Directional Bias Before Any Entry</p>
+
+    <div class="grid-2">
+
+      <div class="card">
+        <div class="card-title" style="color:#58D68D;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          Bullish Daily Bias — Look for 1m Buys Only
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:10px;font-weight:600;">Rule 1 — Market Structure</div>
+          <div class="rule-card safe">
+            <div class="rule-text">Recent 1-Hour candle bodies have broken and closed <strong>ABOVE</strong> the previous 1-Hour swing high (valid Market Structure Shift / Break of Structure).</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:10px;font-weight:600;">Rule 2 — Fibonacci Position</div>
+          <div class="rule-card safe">
+            <div class="rule-text">Draw Fibonacci from major 1H swing low to 1H swing high. Price is currently trading <strong>BELOW the 50% equilibrium line</strong> (discount zone).</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:10px;font-weight:600;">Rule 3 — Institutional Demand</div>
+          <div class="rule-card safe">
+            <div class="rule-text">Price has pulled back into a <strong>1-Hour Bullish Order Block or 1-Hour FVG</strong>, and 1H candle bodies are refusing to close below it.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="color:#E74C3C;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+          Bearish Daily Bias — Look for 1m Shorts Only
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#E74C3C;margin-bottom:10px;font-weight:600;">Rule 1 — Market Structure</div>
+          <div class="rule-card danger">
+            <div class="rule-text">Recent 1-Hour candle bodies have broken and closed <strong>BELOW</strong> the previous 1-Hour swing low (Lower Highs + Lower Lows confirmed).</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#E74C3C;margin-bottom:10px;font-weight:600;">Rule 2 — Fibonacci Position</div>
+          <div class="rule-card danger">
+            <div class="rule-text">Draw Fibonacci from major 1H swing high to 1H swing low. Price is currently trading <strong>ABOVE the 50% equilibrium line</strong> (premium zone).</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#E74C3C;margin-bottom:10px;font-weight:600;">Rule 3 — Institutional Supply</div>
+          <div class="rule-card danger">
+            <div class="rule-text">Price has rallied into a <strong>1-Hour Bearish Order Block or 1-Hour FVG</strong>, leaving long wicks and failing to close candle bodies above it.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-title" style="font-size:22px;margin-bottom:16px;">Bias Quick Reference</div>
+    <table>
+      <tr><th>Condition</th><th>Bullish Bias ↑</th><th>Bearish Bias ↓</th></tr>
+      <tr><td>1H Structure</td><td style="color:#58D68D;">Higher Highs + Higher Lows</td><td style="color:#E74C3C;">Lower Highs + Lower Lows</td></tr>
+      <tr><td>1H BOS/MSS</td><td style="color:#58D68D;">Close ABOVE prev swing high</td><td style="color:#E74C3C;">Close BELOW prev swing low</td></tr>
+      <tr><td>Fib Position</td><td style="color:#58D68D;">Below 50% (Discount)</td><td style="color:#E74C3C;">Above 50% (Premium)</td></tr>
+      <tr><td>OB / FVG</td><td style="color:#58D68D;">Bullish OB / FVG holding</td><td style="color:#E74C3C;">Bearish OB / FVG rejecting</td></tr>
+      <tr><td>Candle Bodies</td><td style="color:#58D68D;">Refusing to close below OB</td><td style="color:#E74C3C;">Failing to close above OB</td></tr>
+      <tr><td>1m Trade Direction</td><td style="color:#58D68D;">Buys Only</td><td style="color:#E74C3C;">Shorts Only</td></tr>
+    </table>
+  </div>
+
+  <!-- ========== TAB: NEWS ========== -->
+  <div class="tab-panel" id="tab-news">
+    <div class="section-title">Economic News Trading Protocol</div>
+    <p class="section-sub">CPI · NFP · ECB · US Data · 3-Rule System</p>
+
+    <div class="rule-card danger mb-24">
+      <div class="rule-label">⛔ Rule 1 — 15-Minute Pre-News Lockdown</div>
+      <div class="rule-text">
+        If a high-impact news event (CPI, NFP, ECB) is scheduled, you must be <strong>COMPLETELY FLAT 15 minutes before the release.</strong> Cancel ALL pending limit orders.<br><br>
+        <strong>Why:</strong> Spreads widen drastically. Your stop-loss can be skipped due to slippage, costing you 3x–4x your intended risk.
+      </div>
+    </div>
+
+    <div class="rule-card warn mb-24">
+      <div class="rule-label">⚠ Rule 2 — The News Candle Filtration (10-Minute Wait)</div>
+      <div class="rule-text">
+        When news hits (e.g., 06:00 PM IST), <strong>do absolutely nothing.</strong> Watch the 1-minute chart only.<br><br>
+        <strong>What happens:</strong> The first 1–5 minutes is pure retail trap generation. The algorithm will often spike UP to clear sell-side stop-losses, then violently crash DOWN to clear buy-side stop-losses.<br><br>
+        Both directions are traps. <strong>Do not react.</strong>
+      </div>
+    </div>
+
+    <div class="section-title" style="font-size:22px;margin-bottom:16px;">Rule 3 — Post-News Algorithmic Entry</div>
+
+    <div class="steps">
+      <div class="step-block">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Wait for Volatility to Settle</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Wait exactly <strong>10–15 minutes</strong> after the news release for volatility to settle and spreads to return to normal</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="step-block">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">Identify the Institutional Sponsor Candle</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Identify the <strong>giant, one-sided displacement candle</strong> — this shows where smart money actually wants to take the market</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="step-block">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Locate the FVG or Order Block</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Look for the massive <strong>Fair Value Gap (FVG)</strong> or <strong>Order Block</strong> left behind by that news candle</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="step-block">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <div class="step-title">Place the Limit Order</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Place a <strong>limit order</strong> at the entry of the identified FVG or Order Block</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="step-block">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <div class="step-title">Place Stop Loss</div>
+          <ul class="checklist">
+            <li><div class="check-box" onclick="toggleCheck(this)"><svg viewBox="0 0 10 8" fill="none" stroke="#080808" stroke-width="2"><polyline points="1,4 4,7 9,1"/></svg></div><span class="check-text">Stop Loss placed <strong>strictly behind the absolute high or low</strong> created by the news spike</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: RISK ========== -->
+  <div class="tab-panel" id="tab-risk">
+    <div class="section-title">Risk Management & Profit Preservation</div>
+    <p class="section-sub">The Mathematical Limits · Non-Negotiable Rules</p>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-val">1%</div>
+        <div class="stat-label">Max Risk Per Trade</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">2%</div>
+        <div class="stat-label">Daily Loss Cap</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">3–4%</div>
+        <div class="stat-label">Daily Profit Target</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">1:2</div>
+        <div class="stat-label">Min Risk-Reward</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">50%</div>
+        <div class="stat-label">Weekly Profit Withdrawal</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">2</div>
+        <div class="stat-label">Losses = Close Terminal</div>
+      </div>
+    </div>
+
+    <div class="rule-card danger mb-16">
+      <div class="rule-label">⛔ Daily Loss Limit</div>
+      <div class="rule-text">If you lose <strong>2 trades in a row</strong>, close the terminal immediately. This protects against revenge trading and market environment mismatch. The market will be there tomorrow.</div>
+    </div>
+
+    <div class="rule-card safe mb-16">
+      <div class="rule-label">✓ Daily Profit Cap</div>
+      <div class="rule-text">Once you hit <strong>3%–4% daily profit</strong>, close the laptop. Do not attempt to turn a good day into a perfect day — this is how retail traders give it all back.</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-title" style="font-size:22px;margin-bottom:16px;">Winning Streak Protection</div>
+
+    <div class="grid-2">
+      <div class="rule-card warn">
+        <div class="rule-label">The Halving Rule</div>
+        <div class="rule-text">After <strong>3 consecutive winning days</strong>, cut your standard risk per trade down to <strong>0.5%</strong> for the next 2 trading days.<br><br><em>Reason: Euphoria makes you blind to subtle market changes. Halving protects your accrued profits while keeping execution active.</em></div>
+      </div>
+      <div class="rule-card gold">
+        <div class="rule-label">Weekly Profit Payout Protocol</div>
+        <div class="rule-text">At the end of every Friday session, <strong>withdraw 50% of your weekly net profits</strong> completely out of the trading account into your bank account.<br><br><em>Reason: Trains your brain to treat trading gains as tangible capital, reducing urge for reckless Monday trades.</em></div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-title" style="font-size:22px;margin-bottom:16px;">Trade Re-Entry & Management Rules</div>
+
+    <div class="rule-card danger mb-16">
+      <div class="rule-label">⛔ The One-Tap Rule</div>
+      <div class="rule-text">If you get stopped out of an Order Block or FVG setup, you are <strong>NOT allowed to immediately re-enter that exact same level.</strong><br><br>You must wait for a brand new 1-minute Market Structure Shift (MSS) to form and prove institutional sponsorship before re-engaging that zone. <strong>No market execution orders based on frustration.</strong></div>
+    </div>
+
+    <div class="rule-card info mb-16">
+      <div class="rule-label">Move Stop to Break-Even (BE)</div>
+      <div class="rule-text">Only move stop to BE after price has traveled a distance equivalent to <strong>1 full Risk Unit (1R)</strong> AND has broken a minor 1-minute structural high/low.</div>
+    </div>
+
+    <div class="rule-card warn">
+      <div class="rule-label">Re-Break Filter</div>
+      <div class="rule-text">If price tags your break-even stop-loss, <strong>you must step back.</strong> Do not enter a third time in the same direction during that session window. The market is telling you something.</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-title" style="font-size:22px;margin-bottom:16px;">Trade Management During Advancement</div>
+
+    <table>
+      <tr><th>Action</th><th>Condition</th><th>Rule</th></tr>
+      <tr><td>Take 50% Profit</td><td>Price reaches +40 points</td><td style="color:#58D68D;">Take partial, move SL to BE</td></tr>
+      <tr><td>Move SL to BE</td><td>1R traveled + 1m structure break</td><td style="color:#58D68D;">Only then — not before</td></tr>
+      <tr><td>TP2 Runner</td><td>After SL at BE</td><td style="color:var(--gold);">-0.272 Fibonacci Extension</td></tr>
+      <tr><td>Re-entry after stop</td><td>New 1m MSS confirmed</td><td style="color:#F39C12;">One re-entry only per zone</td></tr>
+      <tr><td>After 2nd BE stop</td><td>Same session window</td><td style="color:#E74C3C;">Step back — no third entry</td></tr>
+    </table>
+  </div>
+
+</main>
+
+<footer class="footer">
+  GER40 Trading Playbook · CEST Summer · IST Timings &nbsp;·&nbsp; Farman J · AI Generalist
+</footer>
+
+<script>
+// ── TAB SWITCHING ──
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── CHECKLIST TOGGLE ──
+function toggleCheck(box) {
+  box.classList.toggle('checked');
+  const li = box.closest('li');
+  li.classList.toggle('done', box.classList.contains('checked'));
+  updateWorkflowProgress();
+}
+
+function updateWorkflowProgress() {
+  const all = document.querySelectorAll('#workflowSteps .check-box');
+  const done = document.querySelectorAll('#workflowSteps .check-box.checked');
+  const pct = all.length ? Math.round((done.length / all.length) * 100) : 0;
+  document.getElementById('workflowBar').style.width = pct + '%';
+  document.getElementById('workflowProgress').textContent = done.length + ' of ' + all.length + ' tasks completed';
+}
+
+function resetWorkflow() {
+  document.querySelectorAll('#workflowSteps .check-box').forEach(b => {
+    b.classList.remove('checked');
+    b.closest('li').classList.remove('done');
+  });
+  updateWorkflowProgress();
+}
+
+// ── CLOCK & ZONE DETECTION ──
+const zones = [
+  { start: [11,30], end: [12,30], name: 'Pre-Market Zone', advice: 'Monitor gaps. Plot levels. No trading.', color: '#F39C12', dotColor: '#F39C12' },
+  { start: [12,30], end: [15,0],  name: 'The Golden Window ★', advice: 'Primary trading window. Execute setups.', color: '#C9A84C', dotColor: '#C9A84C' },
+  { start: [15,0],  end: [18,0],  name: 'The Dead Zone', advice: 'Close terminal. Stay out of market.', color: '#E74C3C', dotColor: '#E74C3C' },
+  { start: [18,0],  end: [19,0],  name: 'Macro Trigger', advice: 'Be flat 15 min before news. Check calendar.', color: '#5DADE2', dotColor: '#5DADE2' },
+  { start: [19,0],  end: [21,0],  name: 'The Power Hour', advice: 'NYSE open. Mirror US trend on GER40.', color: '#58D68D', dotColor: '#58D68D' },
+  { start: [21,0],  end: [21,30], name: 'Cash Market Close', advice: 'Flatten all positions. No overnight holds.', color: '#BB8FCE', dotColor: '#BB8FCE' },
+];
+
+function toMins(h, m) { return h * 60 + m; }
+</script>
+
+<!-- ── FLOATING PRE-TRADE BUTTON ── -->
+<button class="fab-pretrade" id="fabPretrade" onclick="openChecklist()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+  </svg>
+  <span>Pre-Trade Check</span>
+</button>
+
+<!-- ── ZONE ALERT TOAST ── -->
+<div class="zone-toast" id="zoneToast">
+  <div class="zone-toast-icon" id="zoneToastIcon"></div>
+  <div>
+    <div class="zone-toast-title" id="zoneToastTitle">Zone Change</div>
+    <div class="zone-toast-msg" id="zoneToastMsg">—</div>
+  </div>
+  <button class="zone-toast-close" onclick="document.getElementById('zoneToast').classList.remove('show')">✕</button>
+</div>
+
+<!-- ── PRE-TRADE CHECKLIST OVERLAY ── -->
+<div class="ptc-overlay" id="ptcOverlay">
+  <div class="ptc-modal">
+    <div class="ptc-header">
+      <div>
+        <div class="ptc-title">Pre-Trade Confluence Check</div>
+        <div class="ptc-subtitle">All conditions must pass before execution</div>
+      </div>
+      <button class="ptc-close" onclick="closeChecklist()">✕</button>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="ptc-progress-wrap">
+      <div class="ptc-progress-track">
+        <div class="ptc-progress-fill" id="ptcFill"></div>
+      </div>
+      <div class="ptc-step-counter" id="ptcCounter">Step 1 of 5</div>
+    </div>
+
+    <!-- STEPS CONTAINER -->
+    <div class="ptc-body" id="ptcBody">
+      <!-- injected by JS -->
+    </div>
+
+    <!-- FOOTER BUTTONS -->
+    <div class="ptc-footer">
+      <button class="ptc-btn-secondary" id="ptcBack" onclick="ptcPrev()">← Back</button>
+      <button class="ptc-btn-primary" id="ptcNext" onclick="ptcNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULT OVERLAY ── -->
+<div class="ptc-result-overlay" id="ptcResultOverlay">
+  <div class="ptc-result-box" id="ptcResultBox">
+    <div class="ptc-result-icon" id="ptcResultIcon"></div>
+    <div class="ptc-result-title" id="ptcResultTitle"></div>
+    <div class="ptc-result-msg" id="ptcResultMsg"></div>
+    <div class="ptc-result-reason" id="ptcResultReason"></div>
+    <button class="ptc-result-btn" id="ptcResultBtn" onclick="closeResult()"></button>
+  </div>
+</div>
+
+<style>
+/* ── SESSION TIMER WIDGET ── */
+.session-timer-widget {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+.session-timer-widget::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.stw-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 160px;
+}
+.stw-zone-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: pulse 2s infinite;
+  background: var(--gold);
+}
+.stw-current-label {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.stw-zone-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gold-light);
+  line-height: 1.1;
+}
+.stw-advice {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+.stw-center {
+  flex: 1;
+  text-align: center;
+  min-width: 140px;
+}
+.stw-countdown-label {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.stw-countdown {
+  font-family: 'DM Mono', monospace;
+  font-size: 38px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.stw-next-name {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  letter-spacing: 1px;
+}
+.stw-right {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+.stw-ring-svg { width: 80px; height: 80px; }
+.stw-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+/* ── FLOATING BUTTON ── */
+.fab-pretrade {
+  position: fixed;
+  bottom: 28px;
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--gold);
+  color: #080808;
+  border: none;
+  border-radius: 50px;
+  padding: 14px 22px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 4px 24px rgba(201,168,76,0.4);
+  transition: all 0.2s;
+}
+.fab-pretrade:hover {
+  background: var(--gold-light);
+  box-shadow: 0 6px 32px rgba(201,168,76,0.6);
+  transform: translateY(-2px);
+}
+.fab-pretrade svg { width: 16px; height: 16px; }
+@media (max-width: 768px) {
+  .fab-pretrade span { display: none; }
+  .fab-pretrade { padding: 16px; border-radius: 50%; bottom: 20px; right: 16px; }
+  .stw-right { display: none; }
+  .stw-countdown { font-size: 28px; }
+}
+
+/* ── ZONE TOAST ── */
+.zone-toast {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 300;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 260px;
+  max-width: 320px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  transform: translateX(120%);
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+}
+.zone-toast.show { transform: translateX(0); pointer-events: all; }
+.zone-toast-icon { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.zone-toast-title { font-size: 12px; font-weight: 600; color: var(--gold); margin-bottom: 2px; }
+.zone-toast-msg { font-size: 11px; color: var(--text-dim); }
+.zone-toast-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+  flex-shrink: 0;
+}
+
+/* ── PRE-TRADE CHECKLIST OVERLAY ── */
+.ptc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.ptc-overlay.open { opacity: 1; pointer-events: all; }
+
+.ptc-modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  transform: translateY(20px);
+  transition: transform 0.3s;
+}
+.ptc-overlay.open .ptc-modal { transform: translateY(0); }
+
+.ptc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 28px 28px 20px;
+  border-bottom: 1px solid var(--border-dim);
+}
+.ptc-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--gold-light);
+}
+.ptc-subtitle { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; margin-top: 4px; }
+.ptc-close {
+  background: none;
+  border: 1px solid var(--border-dim);
+  color: var(--text-dim);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.ptc-close:hover { border-color: var(--border); color: var(--text); }
+
+.ptc-progress-wrap {
+  padding: 16px 28px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ptc-progress-track {
+  flex: 1;
+  height: 3px;
+  background: var(--bg4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ptc-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.ptc-step-counter { font-size: 11px; color: var(--text-dim); white-space: nowrap; font-family: 'DM Mono', monospace; }
+
+.ptc-body { padding: 24px 28px; min-height: 220px; }
+
+.ptc-step { animation: stepIn 0.25s ease; }
+@keyframes stepIn { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:translateX(0); } }
+
+.ptc-step-num {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 8px;
+}
+.ptc-step-q {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+.ptc-step-hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.ptc-answers {
+  display: flex;
+  gap: 12px;
+}
+.ptc-ans {
+  flex: 1;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-dim);
+  background: var(--bg4);
+  cursor: pointer;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  color: var(--text-dim);
+}
+.ptc-ans:hover { border-color: var(--border); color: var(--text); }
+.ptc-ans.selected-yes { border-color: var(--green); background: var(--green-dim); color: #58D68D; }
+.ptc-ans.selected-no  { border-color: var(--red);   background: var(--red-dim);   color: #E74C3C; }
+
+.ptc-warn-inline {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--red-dim);
+  border: 1px solid rgba(192,57,43,0.3);
+  border-radius: 6px;
+  font-size: 12px;
+  color: #E74C3C;
+  line-height: 1.6;
+  display: none;
+}
+.ptc-warn-inline.show { display: block; animation: stepIn 0.2s ease; }
+
+.ptc-footer {
+  padding: 16px 28px 24px;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-dim);
+  gap: 12px;
+}
+.ptc-btn-primary {
+  background: var(--gold);
+  color: #080808;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 24px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.ptc-btn-primary:hover { background: var(--gold-light); }
+.ptc-btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+.ptc-btn-secondary {
+  background: none;
+  border: 1px solid var(--border-dim);
+  color: var(--text-dim);
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.ptc-btn-secondary:hover { border-color: var(--border); color: var(--text); }
+.ptc-btn-secondary:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ── RESULT OVERLAY ── */
+.ptc-result-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0,0,0,0.9);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.ptc-result-overlay.open { opacity: 1; pointer-events: all; }
+.ptc-result-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px 36px;
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.ptc-result-overlay.open .ptc-result-box { transform: scale(1); }
+.ptc-result-icon {
+  font-size: 52px;
+  margin-bottom: 16px;
+  line-height: 1;
+}
+.ptc-result-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.ptc-result-msg {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+.ptc-result-reason {
+  font-size: 12px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 24px;
+  line-height: 1.6;
+  display: none;
+}
+.ptc-result-reason.show { display: block; }
+.ptc-result-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+</style>
+
+<script>
+// ── SESSION TIMER UPGRADE ──
+const CIRCUMFERENCE = 2 * Math.PI * 34; // 213.6
+
+function updateSessionTimer() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  const cur = toMins(h, m) * 60 + s;
+
+  // find current zone
+  let found = null, foundIdx = -1;
+  for (let i = 0; i < zones.length; i++) {
+    const zs = toMins(...zones[i].start) * 60;
+    const ze = toMins(...zones[i].end) * 60;
+    if (cur >= zs && cur < ze) { found = zones[i]; foundIdx = i; break; }
+  }
+
+  // update clock in header
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('clock').textContent = pad(h)+':'+pad(m)+':'+pad(s);
+
+  if (found) {
+    // zone name + dot
+    document.getElementById('stwDot').style.background = found.dotColor;
+    document.getElementById('stwZoneName').textContent = found.name;
+    document.getElementById('stwZoneName').style.color = found.color;
+    document.getElementById('stwAdvice').textContent = found.advice;
+    document.getElementById('zoneName').textContent = found.name;
+    document.getElementById('zoneName').style.color = found.color;
+
+    // countdown to end of zone
+    const zoneEnd = toMins(...found.end) * 60;
+    const remaining = zoneEnd - cur;
+    const rm = Math.floor(remaining / 60), rs = remaining % 60;
+    document.getElementById('stwCountdown').textContent = pad(rm)+':'+pad(rs);
+    document.getElementById('stwCountdownLabel').textContent = 'NEXT ZONE IN';
+
+    // next zone name
+    const nextZone = zones[foundIdx + 1];
+    document.getElementById('stwNextName').textContent = nextZone ? '→ ' + nextZone.name : '→ Session End';
+
+    // ring: % of zone elapsed
+    const zoneStart = toMins(...found.start) * 60;
+    const zoneLen = toMins(...found.end) * 60 - zoneStart;
+    const elapsed = cur - zoneStart;
+    const pct = Math.min(elapsed / zoneLen, 1);
+    const offset = CIRCUMFERENCE - pct * CIRCUMFERENCE;
+    document.getElementById('stwRing').style.strokeDashoffset = offset;
+    document.getElementById('stwRing').style.stroke = found.color;
+    document.getElementById('stwPct').textContent = Math.round(pct * 100) + '%';
+
+    // zone change alert
+    if (remaining === 60) triggerZoneAlert(nextZone ? nextZone.name : 'Session End', nextZone ? nextZone.advice : 'Flatten all positions.', nextZone ? nextZone.dotColor : '#BB8FCE');
+
+  } else {
+    // between zones or closed
+    const isOff = cur < toMins(11,30)*60 || cur >= toMins(21,30)*60;
+    const txt = isOff ? 'Market Closed' : 'Between Zones';
+    document.getElementById('stwDot').style.background = '#4A4540';
+    document.getElementById('stwZoneName').textContent = txt;
+    document.getElementById('stwZoneName').style.color = '#8A8070';
+    document.getElementById('stwAdvice').textContent = isOff ? 'Pre-session or post-session. Rest.' : 'Transitioning...';
+    document.getElementById('zoneName').textContent = txt;
+    document.getElementById('zoneName').style.color = '#4A4540';
+
+    // countdown to next zone
+    let nextZ = null;
+    for (const z of zones) {
+      if (toMins(...z.start) * 60 > cur) { nextZ = z; break; }
+    }
+    if (nextZ) {
+      const diff = toMins(...nextZ.start) * 60 - cur;
+      const dm = Math.floor(diff / 60), ds = diff % 60;
+      const pad = n => String(n).padStart(2,'0');
+      document.getElementById('stwCountdown').textContent = pad(dm)+':'+pad(ds);
+      document.getElementById('stwCountdownLabel').textContent = 'OPENS IN';
+      document.getElementById('stwNextName').textContent = '→ ' + nextZ.name;
+    } else {
+      document.getElementById('stwCountdown').textContent = '--:--';
+      document.getElementById('stwCountdownLabel').textContent = 'SESSION';
+      document.getElementById('stwNextName').textContent = 'Closed for the day';
+    }
+    document.getElementById('stwRing').style.strokeDashoffset = CIRCUMFERENCE;
+    document.getElementById('stwPct').textContent = '—';
+  }
+}
+
+// ── ZONE ALERT TOAST ──
+let lastAlertZone = '';
+function triggerZoneAlert(zoneName, advice, color) {
+  if (lastAlertZone === zoneName) return;
+  lastAlertZone = zoneName;
+  document.getElementById('zoneToastTitle').textContent = 'Zone Changing → ' + zoneName;
+  document.getElementById('zoneToastMsg').textContent = advice;
+  document.getElementById('zoneToastIcon').style.background = color || '#C9A84C';
+  const t = document.getElementById('zoneToast');
+  t.classList.add('show');
+  if (Notification.permission === 'granted') {
+    new Notification('GER40 Zone Alert', { body: '→ ' + zoneName + '\n' + advice, icon: '' });
+  }
+  setTimeout(() => t.classList.remove('show'), 6000);
+}
+
+// request notification permission
+if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+
+setInterval(updateSessionTimer, 1000);
+updateSessionTimer();
+
+// ── PRE-TRADE CHECKLIST ──
+const ptcSteps = [
+  {
+    q: 'Is it within a valid trading session window?',
+    hint: 'Valid windows: 12:45 PM – 2:30 PM IST (Frankfurt) OR 7:15 PM – 8:30 PM IST (NYSE). If the Dead Zone (3–6 PM) or outside these windows, the answer is No.',
+    failMsg: 'You are outside a valid trading session. The Dead Zone and after-hours produce random price action with no institutional order flow. Step away from the terminal.'
+  },
+  {
+    q: 'Has the opening 15-min candle swept liquidity above or below PDH/PDL or Pre-Market High/Low?',
+    hint: 'Look for a wick or price breach above the Previous Day High, Previous Day Low, or the pre-market range that then snapped back. No sweep = no institutional trigger.',
+    failMsg: 'No liquidity sweep confirmed. Without a sweep, there is no institutional trigger and no entry reason. Wait for the sweep to occur first.'
+  },
+  {
+    q: 'Is a Market Structure Shift (MSS) confirmed on 1m or 5m chart?',
+    hint: 'A displacement candle must have closed past the recent swing high (for longs) or swing low (for shorts), proving institutions have reversed the opening direction.',
+    failMsg: 'No Market Structure Shift confirmed. Price has not yet shown institutional reversal intent. A displacement candle must close past the swing before you can proceed.'
+  },
+  {
+    q: 'Is price currently in the 62%–79% Fibonacci OTE zone?',
+    hint: 'Draw Fibonacci from the swing low to swing high of the displacement move. Price must be pulling back into the 62–79% zone — below the 50% equilibrium line for longs, above for shorts.',
+    failMsg: 'Price is not in the Optimal Trade Entry zone. Do not chase price into a premium zone. Wait for the pullback to reach the 62–79% Fibonacci level before considering entry.'
+  },
+  {
+    q: 'Does an Order Block or FVG align within the OTE Fibonacci zone?',
+    hint: 'The Order Block open price or the Fair Value Gap boundary must sit within your 62–79% Fib zone. This confluence is the final green light. One without the other is not enough.',
+    failMsg: 'No Order Block or FVG confluence within the OTE zone. Confluence is the entire edge. Without this alignment, the setup is incomplete. Do not execute.'
+  },
+];
+
+let ptcCurrent = 0;
+let ptcAnswers = new Array(ptcSteps.length).fill(null);
+
+function openChecklist() {
+  ptcCurrent = 0;
+  ptcAnswers = new Array(ptcSteps.length).fill(null);
+  document.getElementById('ptcOverlay').classList.add('open');
+  renderPtcStep();
+}
+
+function closeChecklist() {
+  document.getElementById('ptcOverlay').classList.remove('open');
+}
+
+function renderPtcStep() {
+  const step = ptcSteps[ptcCurrent];
+  const total = ptcSteps.length;
+  const pct = (ptcCurrent / total) * 100;
+
+  document.getElementById('ptcFill').style.width = pct + '%';
+  document.getElementById('ptcCounter').textContent = 'Step ' + (ptcCurrent + 1) + ' of ' + total;
+  document.getElementById('ptcBack').disabled = ptcCurrent === 0;
+  document.getElementById('ptcNext').disabled = ptcAnswers[ptcCurrent] === null;
+  document.getElementById('ptcNext').textContent = ptcCurrent === total - 1 ? 'Submit ✓' : 'Next →';
+
+  const ans = ptcAnswers[ptcCurrent];
+
+  document.getElementById('ptcBody').innerHTML = `
+    <div class="ptc-step">
+      <div class="ptc-step-num">Condition ${ptcCurrent + 1} of ${total}</div>
+      <div class="ptc-step-q">${step.q}</div>
+      <div class="ptc-step-hint">${step.hint}</div>
+      <div class="ptc-answers">
+        <div class="ptc-ans ${ans === true ? 'selected-yes' : ''}" onclick="selectAns(true)">✓ &nbsp;YES</div>
+        <div class="ptc-ans ${ans === false ? 'selected-no' : ''}" onclick="selectAns(false)">✕ &nbsp;NO</div>
+      </div>
+      <div class="ptc-warn-inline ${ans === false ? 'show' : ''}" id="ptcWarn">
+        ⛔ &nbsp;${step.failMsg}
+      </div>
+    </div>
+  `;
+}
+
+function selectAns(val) {
+  ptcAnswers[ptcCurrent] = val;
+  document.getElementById('ptcNext').disabled = false;
+  renderPtcStep();
+}
+
+function ptcNext() {
+  if (ptcAnswers[ptcCurrent] === null) return;
+  if (ptcCurrent === ptcSteps.length - 1) {
+    submitChecklist();
+    return;
+  }
+  ptcCurrent++;
+  renderPtcStep();
+}
+
+function ptcPrev() {
+  if (ptcCurrent === 0) return;
+  ptcCurrent--;
+  renderPtcStep();
+}
+
+function submitChecklist() {
+  closeChecklist();
+  const failedIdx = ptcAnswers.indexOf(false);
+  const ro = document.getElementById('ptcResultOverlay');
+  const rb = document.getElementById('ptcResultBox');
+  const ri = document.getElementById('ptcResultIcon');
+  const rt = document.getElementById('ptcResultTitle');
+  const rm = document.getElementById('ptcResultMsg');
+  const rr = document.getElementById('ptcResultReason');
+  const rbtn = document.getElementById('ptcResultBtn');
+
+  if (failedIdx === -1) {
+    // ALL PASSED
+    rb.style.borderColor = 'rgba(39,174,96,0.5)';
+    ri.textContent = '✅';
+    rt.textContent = 'Setup Confirmed';
+    rt.style.color = '#58D68D';
+    rm.textContent = 'All 5 confluence conditions are aligned. You have institutional backing for this trade. Execute with discipline, follow your risk rules, and protect the position.';
+    rr.classList.remove('show');
+    rbtn.textContent = 'Execute with Discipline';
+    rbtn.style.background = '#27AE60';
+    rbtn.style.color = '#fff';
+  } else {
+    // FAILED
+    rb.style.borderColor = 'rgba(192,57,43,0.5)';
+    ri.textContent = '🚫';
+    rt.textContent = 'Setup Invalid';
+    rt.style.color = '#E74C3C';
+    rm.textContent = 'Condition ' + (failedIdx + 1) + ' failed: ' + ptcSteps[failedIdx].q;
+    rr.textContent = ptcSteps[failedIdx].failMsg;
+    rr.style.background = 'rgba(192,57,43,0.12)';
+    rr.style.color = '#E74C3C';
+    rr.style.border = '1px solid rgba(192,57,43,0.3)';
+    rr.classList.add('show');
+    rbtn.textContent = 'Stand Down — Wait for Setup';
+    rbtn.style.background = '#C0392B';
+    rbtn.style.color = '#fff';
+  }
+
+  ro.classList.add('open');
+}
+
+function closeResult() {
+  document.getElementById('ptcResultOverlay').classList.remove('open');
+}
+</script>
+</body>
+</html>
